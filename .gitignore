@@ -1,0 +1,18 @@
+# Build output
+build/
+*.o
+*.elf
+*.hex
+*.bin
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Large media (host externally)
+*.mp4
+*.MP4
+*.mov
