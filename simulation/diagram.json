@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "author": "HomeFlow team",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-lcd1602", "id": "lcd", "top": -240, "left": 40, "attrs": { "pins": "i2c" } },
+    { "type": "wokwi-hc-sr04", "id": "sonarBasket", "top": -260, "left": 420, "attrs": { "distance": "45" } },
+    { "type": "wokwi-hc-sr04", "id": "sonarWasher", "top": -120, "left": 420, "attrs": { "distance": "35" } },
+    { "type": "wokwi-pir-motion-sensor", "id": "pir", "top": 260, "left": 420, "attrs": { "delayTime": "3" } },
+    { "type": "wokwi-ir-receiver", "id": "ir", "top": 260, "left": 560, "attrs": {} },
+    { "type": "wokwi-ir-remote", "id": "remote", "top": 240, "left": 680, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "btnOk", "top": 280, "left": 260, "attrs": { "color": "green" } },
+    { "type": "wokwi-led", "id": "ledGreen", "top": 260, "left": 90, "attrs": { "color": "green" } },
+    { "type": "wokwi-led", "id": "ledRed", "top": 260, "left": 160, "attrs": { "color": "red" } },
+    { "type": "wokwi-resistor", "id": "rGreen", "top": 340, "left": 70, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "rRed", "top": 340, "left": 140, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": -120, "left": 300, "attrs": { "volume": "0.2" } }
+  ],
+  "connections": [
+    [ "lcd:GND", "uno:GND.2", "black", [] ],
+    [ "lcd:VCC", "uno:5V", "red", [] ],
+    [ "lcd:SDA", "uno:A4", "green", [] ],
+    [ "lcd:SCL", "uno:A5", "blue", [] ],
+
+    [ "sonarBasket:VCC", "uno:5V", "red", [] ],
+    [ "sonarBasket:GND", "uno:GND.3", "black", [] ],
+    [ "sonarBasket:TRIG", "uno:7", "orange", [] ],
+    [ "sonarBasket:ECHO", "uno:8", "yellow", [] ],
+
+    [ "sonarWasher:VCC", "uno:5V", "red", [] ],
+    [ "sonarWasher:GND", "uno:GND.3", "black", [] ],
+    [ "sonarWasher:TRIG", "uno:9", "orange", [] ],
+    [ "sonarWasher:ECHO", "uno:10", "yellow", [] ],
+
+    [ "pir:VCC", "uno:5V", "red", [] ],
+    [ "pir:GND", "uno:GND.2", "black", [] ],
+    [ "pir:OUT", "uno:2", "purple", [] ],
+
+    [ "ir:VCC", "uno:5V", "red", [] ],
+    [ "ir:GND", "uno:GND.2", "black", [] ],
+    [ "ir:DAT", "uno:4", "violet", [] ],
+
+    [ "btnOk:1.l", "uno:3", "green", [] ],
+    [ "btnOk:2.l", "uno:GND.1", "black", [] ],
+
+    [ "uno:11", "rGreen:1", "green", [] ],
+    [ "rGreen:2", "ledGreen:A", "green", [] ],
+    [ "ledGreen:C", "uno:GND.1", "black", [] ],
+
+    [ "uno:12", "rRed:1", "red", [] ],
+    [ "rRed:2", "ledRed:A", "red", [] ],
+    [ "ledRed:C", "uno:GND.1", "black", [] ],
+
+    [ "buzzer:2", "uno:13", "gold", [] ],
+    [ "buzzer:1", "uno:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}
