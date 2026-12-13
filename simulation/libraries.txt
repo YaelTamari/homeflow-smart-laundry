@@ -1,0 +1,3 @@
+# Wokwi Library List
+LiquidCrystal I2C
+IRremote
