@@ -6,6 +6,10 @@ An Arduino Uno system that tracks the household laundry cycle end to end: it mea
 
 ![HomeFlow demo](docs/media/demo.jpg)
 
+https://github.com/user-attachments/assets/25cf8b41-439a-473c-b2d9-45925723289b
+
+
+
 ## Features
 
 - **Basket fill monitoring**: ultrasonic ranging with a median filter, reported as a percentage. Hysteresis at 70 % / 50 % prevents flicker.
