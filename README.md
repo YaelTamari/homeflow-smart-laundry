@@ -130,7 +130,7 @@ docs/                Media
 
 ## Team
 
-Yael Tamari · Tamar Mizrahi · Noa Gal'ar
+Yael Tamari · Tamar Mizrahi · Noa Galer
 Embedded Systems final project.
 
 ## License
