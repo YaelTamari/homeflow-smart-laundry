@@ -120,6 +120,21 @@ int main(){
   CHECK(tasks.has(T_BASKET_FULL)); CHECK(fRed);
   fBasket=B(0); run(1500); CHECK(!tasks.has(T_BASKET_FULL));
 
+  printf("--- 16 MOTION command simulates the PIR sensor\n");
+  cmd("TIME 12:00"); fBasket=B(100); run(3500); CHECK(tasks.has(T_BASKET_FULL));
+  run(11000);                                                    // nobody home for 11 min
+  b0=beeps; cmd("MOTION"); run(600); showLcd();
+  CHECK(beeps-b0==1); CHECK(lcd[0].find("Basket is full!")==0);
+  Serial.out.clear(); cmd("MOTION now"); CHECK(Serial.out.find("ERR BAD_ARG")!=std::string::npos);
+  fBasket=B(0); run(1500);
+
+  printf("--- 17 DIAG reports loop time and free RAM\n");
+  Serial.out.clear(); cmd("DIAG");
+  CHECK(Serial.out.find("DIAG loop_max_us=")!=std::string::npos && Serial.out.find("free_ram=1024")!=std::string::npos);
+  Serial.out.clear(); cmd("STATUS"); CHECK(Serial.out.find("DIAG loop_max_us=")!=std::string::npos);
+  Serial.out.clear(); cmd("DIAG RESET"); CHECK(Serial.out.find("DIAG")==0);
+  Serial.out.clear(); cmd("DIAG FOO"); CHECK(Serial.out.find("ERR BAD_ARG")!=std::string::npos);
+
   if(fails){ printf("%d FAILED\n",fails); return 1; }
   printf("ALL TESTS PASSED\n"); return 0;
 }
