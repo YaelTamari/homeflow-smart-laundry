@@ -78,7 +78,7 @@ constexpr unsigned long BTN_DEBOUNCE_MS   = 50;
 constexpr unsigned long TASKS_VIEW_MS     = 8000;
 constexpr unsigned long TASKS_PAGE_MS     = 2000;
 constexpr unsigned long MESSAGE_MS        = 5000;
-constexpr unsigned long EDITOR_TIMEOUT_MS = 800000;
+constexpr unsigned long EDITOR_TIMEOUT_MS = 60000;   // 1 min of inactivity
 
 // ---------------------------------------------------------------------------
 // Demo mode: the simulated clock runs DEMO_SPEED times faster (1 s = 1 min)
