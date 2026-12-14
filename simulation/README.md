@@ -7,4 +7,4 @@
 3. Add every file from `firmware/HomeFlow/`, renaming `HomeFlow.ino` to `sketch.ino`.
 4. In `config.h`, uncomment `#define HOMEFLOW_WOKWI_REMOTE`, because the simulator's remote uses different key codes.
 
-Distances on the simulated ultrasonic sensors are set by clicking a sensor while the simulation is running.
+Distances on the simulated ultrasonic sensors are set by clicking a sensor while the simulation is running. Type `MOTION` in the serial monitor to trigger a presence event, and `DIAG` to view loop timing and free memory.
