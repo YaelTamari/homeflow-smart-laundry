@@ -28,7 +28,7 @@ int main(){
   CHECK(tasks.active()==0 && fGreen && !fRed);
 
   printf("--- 2 basket full while nobody is home -> red, beep only when someone arrives\n");
-  fBasket=B(100); int b0=beeps; run(1500);
+  fBasket=B(100); int b0=beeps; run(3500);
   CHECK(tasks.has(T_BASKET_FULL)); CHECK(fRed && !fGreen); CHECK(beeps==b0);
   pPresence=true; run(600); CHECK(beeps-b0==1); showLcd();          // one gentle beep
   CHECK(lcd[0].find("Basket is full!")==0 && lcd[1].find("Load washer")==0);
@@ -69,7 +69,7 @@ int main(){
   runTo(22,1); CHECK(tasks.has(T_EVENING_ASK)); CHECK(fRed);
   key(KEY_C); run(200); CHECK(!tasks.has(T_EVENING_ASK)); CHECK(tasks.active()==0 && fGreen);
   printf("--- 10 quiet hours: motion at night shows the screen but never beeps\n");
-  fBasket=B(100); run(1500); CHECK(tasks.has(T_BASKET_FULL));
+  fBasket=B(100); run(3500); CHECK(tasks.has(T_BASKET_FULL));
   runTo(2,0); b0=beeps; pPresence=true; run(600); CHECK(beeps==b0);
   runTo(7,30); b0=beeps; pPresence=true; run(600); CHECK(beeps>b0);   // morning: red + beep
 
@@ -83,7 +83,7 @@ int main(){
   while(washer.state()!=W_DONE) run(1000);                   // Let the previous cycle finish
   fWasher=W_OUT; run(1500); CHECK(washer.state()==W_EMPTY);
   fBasket=B(0); run(1500); fBasket=B(55); run(1500); CHECK(!tasks.has(T_BASKET_FULL));  // under 70%
-  fBasket=B(100); run(1500); CHECK(tasks.has(T_BASKET_FULL));   // full
+  fBasket=B(100); run(3500); CHECK(tasks.has(T_BASKET_FULL));   // full
   fBasket=B(60); run(1500); CHECK(tasks.has(T_BASKET_FULL));    // 50-70%: still full (hysteresis)
   fBasket=B(40); run(1500); CHECK(!tasks.has(T_BASKET_FULL));   // under 50%: not full
 
@@ -99,7 +99,7 @@ int main(){
   fBasket=20; run(1500); cmd("CAL BASKET EMPTY");
   fBasket=10; run(1500); cmd("CAL BASKET FULL");
   CHECK(basket.emptyCm()==20 && basket.fullCm()==10);
-  fBasket=12; run(1500); CHECK(basket.percent()==80); CHECK(tasks.has(T_BASKET_FULL));
+  fBasket=12; run(3500); CHECK(basket.percent()==80); CHECK(tasks.has(T_BASKET_FULL));
   fBasket=19; run(1500); CHECK(basket.percent()==10); CHECK(!tasks.has(T_BASKET_FULL));
   fWasher=6; run(1500); cmd("CAL WASHER EMPTY");
   fWasher=3; run(1500); cmd("CAL WASHER LOADED");
@@ -108,6 +108,17 @@ int main(){
   fWasher=5; run(1500); CHECK(washer.state()==W_EMPTY);      // 5 > middle 4.5
   cmd("CAL RESET"); CHECK(basket.emptyCm()==BASKET_EMPTY_CM && washer.emptyCm()==WASHER_EMPTY_CM);
   cmd("CAL BASKET"); cmd("CAL SHOW");
+
+  printf("--- 15 a hand over the basket is not a full basket\n");
+  cmd("CAL RESET"); fWasher=W_OUT; fBasket=B(0); run(3500);
+  CHECK(washer.state()==W_EMPTY && !tasks.has(T_BASKET_FULL));
+  fBasket=B(100); run(1000); fBasket=B(0); run(3000);          // brief obstruction
+  CHECK(!basket.full()); CHECK(!tasks.has(T_BASKET_FULL)); CHECK(fGreen && !fRed);
+  fBasket=B(100); run(2000); fBasket=B(0); run(1000); fBasket=B(100); run(2000);   // streak broken
+  CHECK(!tasks.has(T_BASKET_FULL));
+  fBasket=B(100); run(3500);                                    // sustained: real laundry
+  CHECK(tasks.has(T_BASKET_FULL)); CHECK(fRed);
+  fBasket=B(0); run(1500); CHECK(!tasks.has(T_BASKET_FULL));
 
   if(fails){ printf("%d FAILED\n",fails); return 1; }
   printf("ALL TESTS PASSED\n"); return 0;
