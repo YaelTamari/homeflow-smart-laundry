@@ -64,6 +64,7 @@ static void reportChanges() {
 }
 
 void loop() {
+  uint32_t loopStartUs = micros();
   uint32_t ms = millis();
   homeClock.update(ms);
   uint32_t now = homeClock.now();
@@ -94,4 +95,6 @@ void loop() {
   // Outputs
   if (notifier.update(now, ms, tasks.active(), tasks.urgent(), homeClock.isQuiet())) ui.showTasks();
   ui.update(ms);
+
+  console.recordLoop(micros() - loopStartUs);
 }

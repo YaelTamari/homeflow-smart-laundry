@@ -132,6 +132,23 @@ bool halIrRead(uint8_t &key) {
   return !repeat;
 }
 
+// --- Diagnostics -------------------------------------------------------------
+
+void halSimulatePresence() {
+  noInterrupts();
+  sPresenceMs = millis();
+  sPresence = true;
+  interrupts();
+}
+
+extern char __heap_start;
+extern char *__brkval;
+
+int halFreeRam() {
+  char top;
+  return (int)(&top - (__brkval ? __brkval : &__heap_start));
+}
+
 // --- ISR event hand-off ------------------------------------------------------
 
 bool halTakePresence(uint32_t &atMs) {

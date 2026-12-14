@@ -3,6 +3,7 @@
  * @brief Serial console implementation.
  */
 #include "console.h"
+#include "hal.h"
 
 void Console::begin() {
   Serial.begin(UART_BAUD);
@@ -25,6 +26,13 @@ void Console::printCal() {
     Serial.println(F("WARN basket: empty must read at least 2 cm more than full"));
   if (washer_.emptyCm() - washer_.loadedCm() < 2)
     Serial.println(F("WARN washer: empty must read at least 2 cm more than loaded"));
+}
+
+// --- Diagnostics -------------------------------------------------------------
+
+void Console::printDiag() {
+  Serial.print(F("DIAG loop_max_us=")); Serial.print(loopMaxUs_);
+  Serial.print(F(" free_ram=")); Serial.println(halFreeRam());
 }
 
 // --- Event log ---------------------------------------------------------------
@@ -91,6 +99,7 @@ void Console::printStatus() {
   else Serial.print(F("--"));
   Serial.print(F(" cm=")); Serial.print(basket_.lastCm());
   Serial.print(F(" | TASKS 0x")); Serial.println(tasks_.active(), HEX);
+  printDiag();
 }
 
 // --- Command dispatch --------------------------------------------------------
@@ -110,10 +119,20 @@ void Console::handle(char *cmd) {
 
   if (!strcmp(w0, "HELP")) {
     Serial.println(F("TIME hh:mm | PRESET A|B hh:mm | PROG 1-3 | READY hh:mm|NOW | CANCEL"));
-    Serial.println(F("STATUS | DEMO ON|OFF | FAULT SENSOR | RESET"));
+    Serial.println(F("STATUS | DIAG [RESET] | MOTION | DEMO ON|OFF | FAULT SENSOR | RESET"));
     Serial.println(F("CAL BASKET EMPTY|FULL | CAL WASHER EMPTY|LOADED | CAL SHOW | CAL RESET"));
   }
   else if (!strcmp(w0, "STATUS")) printStatus();
+  else if (!strcmp(w0, "DIAG")) {
+    if (w1 && (strcmp(w1, "RESET") || w2)) ERR("BAD_ARG");
+    printDiag();
+    if (w1) loopMaxUs_ = 0;
+  }
+  else if (!strcmp(w0, "MOTION")) {
+    if (w1) ERR("BAD_ARG");
+    halSimulatePresence();
+    OK();
+  }
   else if (!strcmp(w0, "TIME")) {
     if (!parseHHMM(w1, m) || w2) ERR("BAD_ARG");
     clock_.set(m); OK();
