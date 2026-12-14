@@ -28,12 +28,15 @@ struct SerialC {
   void begin(unsigned long){}
   int available(){ return pos<in.size(); }
   int read(){ return in[pos++]; }
-  void print(const char*s){ fputs(s,stdout);} void print(const __FlashStringHelper*s){ fputs((const char*)s,stdout);}
-  void print(char c){ putchar(c);} void print(int v){ printf("%d",v);} void print(unsigned v){printf("%u",v);}
-  void print(long v){printf("%ld",v);} void print(unsigned long v){printf("%lu",v);}
-  void print(unsigned v,int){printf("%X",v);} void print(uint8_t v,int){printf("%X",v);}
-  template<class T> void println(T v){ print(v); putchar('\n'); }
-  template<class T> void println(T v,int b){ print(v,b); putchar('\n'); }
-  void println(){ putchar('\n'); }
+  std::string out;   // Captured output, inspected by tests
+  void w(const char*s){ fputs(s,stdout); out+=s; }
+  void f(const char*fmt, ...){ char b[32]; va_list a; va_start(a,fmt); vsnprintf(b,sizeof b,fmt,a); va_end(a); w(b); }
+  void print(const char*s){ w(s);} void print(const __FlashStringHelper*s){ w((const char*)s);}
+  void print(char c){ char b[2]={c,0}; w(b);} void print(int v){ f("%d",v);} void print(unsigned v){ f("%u",v);}
+  void print(long v){ f("%ld",v);} void print(unsigned long v){ f("%lu",v);}
+  void print(unsigned v,int){ f("%X",v);} void print(uint8_t v,int){ f("%X",v);}
+  template<class T> void println(T v){ print(v); w("\n"); }
+  template<class T> void println(T v,int b){ print(v,b); w("\n"); }
+  void println(){ w("\n"); }
 };
 extern SerialC Serial;

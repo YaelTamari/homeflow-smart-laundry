@@ -29,6 +29,8 @@ constexpr int BASKET_EMPTY_CM          = 11;  // Reading at 0 % fill
 constexpr int BASKET_TOP_CM            = 4;   // Reading at 100 % fill
 constexpr uint8_t BASKET_FULL_PCT      = 70;  // "Full" threshold
 constexpr uint8_t BASKET_RELEASE_PCT   = 50;  // Hysteresis release threshold
+constexpr uint8_t BASKET_CONFIRM_SAMPLES = 3;  // Consecutive full readings required
+                                              // (rejects transient obstructions, e.g. a hand)
 constexpr int WASHER_EMPTY_CM          = 8;
 constexpr int WASHER_LOADED_CM         = 5;   // Load detected at the midpoint
 constexpr int DIST_MIN_CM              = 2;
@@ -76,7 +78,7 @@ constexpr unsigned long BTN_DEBOUNCE_MS   = 50;
 constexpr unsigned long TASKS_VIEW_MS     = 8000;
 constexpr unsigned long TASKS_PAGE_MS     = 2000;
 constexpr unsigned long MESSAGE_MS        = 5000;
-constexpr unsigned long EDITOR_TIMEOUT_MS = 800000;
+constexpr unsigned long EDITOR_TIMEOUT_MS = 60000;   // 1 min of inactivity
 
 // ---------------------------------------------------------------------------
 // Demo mode: the simulated clock runs DEMO_SPEED times faster (1 s = 1 min)

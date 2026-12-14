@@ -24,6 +24,8 @@ public:
   void printStatus();
   void printCal();
   void applyCal();        // Push persisted calibration to the models
+  void printDiag();
+  void recordLoop(uint32_t us) { if (us > loopMaxUs_) loopMaxUs_ = us; }
 
   // Event log, e.g. "EVT WASHER DONE", "EVT WET_MIN=12"
   static void event(const __FlashStringHelper *what);
@@ -39,4 +41,5 @@ private:
   char    line_[UART_LINE_MAX + 1];
   uint8_t len_ = 0;
   bool    overflow_ = false;
+  uint32_t loopMaxUs_ = 0;
 };

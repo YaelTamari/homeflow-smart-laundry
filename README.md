@@ -12,7 +12,7 @@ https://github.com/user-attachments/assets/25cf8b41-439a-473c-b2d9-45925723289b
 
 ## Features
 
-- **Basket fill monitoring**: ultrasonic ranging with a median filter, reported as a percentage. Hysteresis at 70 % / 50 % prevents flicker.
+- **Basket fill monitoring**: ultrasonic ranging with a median filter, reported as a percentage. The "full" alert requires three consecutive readings, so a hand passing over the basket is ignored. Hysteresis at 70 % / 50 % prevents flicker.
 - **Washer state machine**: `EMPTY → LOADED → SCHEDULED → WASHING → SPINNING → DONE`.
 - **Finish-time scheduling**: the user picks *when the laundry should be ready*, and the start time is derived so wet laundry waits as little as possible.
 - **Presence-aware alerts**: a PIR sensor gates the buzzer, and urgent reminders repeat. Quiet hours (23:00–07:00) and snooze are supported.
@@ -92,8 +92,20 @@ CAL SHOW            CAL RESET
 | `CANCEL` | Cancel a scheduled cycle |
 | `DEMO ON\|OFF` | Toggle accelerated time |
 | `FAULT SENSOR` / `RESET` | Inject / clear a washer sensor fault |
+| `MOTION` | Simulate a PIR motion event (test alerts without hardware) |
+| `DIAG` / `DIAG RESET` | Worst-case loop time and free SRAM (and reset the maximum) |
 
 State transitions are logged as `EVT ...` lines (for example, `EVT WASHER DONE`).
+
+### Diagnostics
+
+`STATUS` ends with a diagnostics line, which is also available on its own via `DIAG`:
+
+```
+DIAG loop_max_us=<worst-case main-loop duration> free_ram=<bytes between heap and stack>
+```
+
+The main loop never blocks for user input. Its longest step is ultrasonic ranging, which is bounded by `ECHO_TIMEOUT_US` per ping. Interrupt-to-handler latency is logged as `EVT PRESENCE_LAT_MS` and `EVT BTN_LAT_US`. For memory, all constant strings live in flash (`F()` / `PSTR`), there is no dynamic allocation, and LCD writes are cached to skip redundant I²C traffic.
 
 ### Remote Control
 
@@ -112,7 +124,7 @@ State transitions are logged as `EVT ...` lines (for example, `EVT WASHER DONE`)
 make -C test
 ```
 
-14 scenario tests cover presence-gated alerts, the full wash cycle, finish-time clamping, the evening prompt, quiet hours, basket hysteresis, sensor fault recovery, remote input, serial input validation and calibration.
+17 scenario tests cover presence-gated alerts, obstruction filtering, the full wash cycle, finish-time clamping, the evening prompt, quiet hours, basket hysteresis, sensor fault recovery, remote input, serial input validation, calibration, and the `MOTION` / `DIAG` commands.
 
 ## Simulation
 
